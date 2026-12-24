@@ -1,26 +1,35 @@
-import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { tap } from 'rxjs/operators';
+import { Injectable } from '@angular/core';
+import { BehaviorSubject, Observable, map, tap } from 'rxjs';
+
+const TOKEN_KEY = 'authToken';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private baseURL = 'https://localhost:7104/auth';
+  private readonly signedIn = new BehaviorSubject(this.getAuthToken() !== null);
 
-  private token: string | undefined;
+  readonly signedIn$ = this.signedIn.asObservable();
 
   constructor(private http: HttpClient) {}
 
-  getToken(): Observable<any> {
-    return this.http.post<any>(`${this.baseURL}/token`, null).pipe(
-      tap((response) => {
-        this.token = response.token;
-        localStorage.setItem('authToken', this.token as string);
-      })
-    );
+  signIn(username: string, password: string): Observable<void> {
+    return this.http
+      .post<{ token: string }>('/auth/token', { username, password })
+      .pipe(
+        tap(({ token }) => {
+          sessionStorage.setItem(TOKEN_KEY, token);
+          this.signedIn.next(true);
+        }),
+        map(() => undefined)
+      );
+  }
+
+  signOut(): void {
+    sessionStorage.removeItem(TOKEN_KEY);
+    this.signedIn.next(false);
   }
 
   getAuthToken(): string | null {
-    return this.token || localStorage.getItem('authToken');
+    return sessionStorage.getItem(TOKEN_KEY);
   }
 }

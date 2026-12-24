@@ -1,0 +1,52 @@
+form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.table {
+  overflow-x: auto;
+  border: 1px solid #cbd2d9;
+  border-radius: 4px;
+  background: #fff;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.625rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+tbody tr {
+  border-top: 1px solid #e4e7eb;
+}
+
+.time {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.message {
+  min-width: 14rem;
+  overflow-wrap: anywhere;
+}
+
+.level {
+  font-weight: 600;
+}
+
+.level[data-level="ERROR"] {
+  color: #b42318;
+}
+
+.level[data-level="WARNING"] {
+  color: #8a5300;
+}

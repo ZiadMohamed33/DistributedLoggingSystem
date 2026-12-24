@@ -3,5 +3,5 @@ export interface LogEntry {
   service: string;
   level: string;
   message: string;
-  timestamp: Date;
+  timestamp: string;
 }

@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace DistributedLoggingSystem.Server.Models
 {
@@ -6,9 +6,9 @@ namespace DistributedLoggingSystem.Server.Models
     {
         [Key]
         public int Id { get; set; } // Primary Key
-        public string Service { get; set; }
-        public string Level { get; set; } 
-        public string Message { get; set; }
+        public required string Service { get; set; }
+        public required string Level { get; set; }
+        public required string Message { get; set; }
         public DateTime Timestamp { get; set; }
     }
 }

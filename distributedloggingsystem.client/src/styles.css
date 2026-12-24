@@ -1,1 +1,48 @@
-/* You can add global styles to this file, and also import other style files */
+body {
+  margin: 0;
+  color: #1f2933;
+  background: #f5f7fa;
+  font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+}
+
+input,
+select,
+button {
+  box-sizing: border-box;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #7b8794;
+  border-radius: 4px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  border-color: #1d5fa8;
+  background: #1d5fa8;
+  color: #fff;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+button.secondary {
+  background: #fff;
+  color: #1d5fa8;
+}
+
+.error {
+  color: #b42318;
+}

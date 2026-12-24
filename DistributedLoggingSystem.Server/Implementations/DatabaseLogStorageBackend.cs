@@ -1,11 +1,11 @@
-﻿using DistributedLoggingSystem.Server.Data;
+using DistributedLoggingSystem.Server.Data;
+using DistributedLoggingSystem.Server.Interfaces;
 using DistributedLoggingSystem.Server.Models;
 using Microsoft.EntityFrameworkCore;
-using System;
 
 namespace DistributedLoggingSystem.Server.Implementations
 {
-    public class DatabaseLogStorageBackend
+    public class DatabaseLogStorageBackend : ILogStorageBackend
     {
         private readonly AppDbContext _context;
 
@@ -23,11 +23,13 @@ namespace DistributedLoggingSystem.Server.Implementations
         public async Task<IEnumerable<LogEntry>> RetrieveLogsAsync(LogQueryParameters parameters)
         {
             return await _context.LogEntries
+                .AsNoTracking()
                 .Where(l =>
                     (string.IsNullOrEmpty(parameters.Service) || l.Service == parameters.Service) &&
                     (string.IsNullOrEmpty(parameters.Level) || l.Level == parameters.Level) &&
                     (!parameters.StartTime.HasValue || l.Timestamp >= parameters.StartTime) &&
                     (!parameters.EndTime.HasValue || l.Timestamp <= parameters.EndTime))
+                .OrderByDescending(l => l.Timestamp)
                 .ToListAsync();
         }
     }
