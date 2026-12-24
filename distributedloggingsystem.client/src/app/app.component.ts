@@ -1,5 +1,4 @@
-import { Component, OnInit } from '@angular/core';
-import { LogEntry } from './models/log-entry';
+import { Component } from '@angular/core';
 import { AuthService } from './services/auth.service';
 
 @Component({
@@ -7,16 +6,12 @@ import { AuthService } from './services/auth.service';
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css'],
 })
-export class AppComponent implements OnInit {
-  title = 'distributedloggingsystem.client';
-  logs: LogEntry[] = [];
+export class AppComponent {
+  readonly signedIn$ = this.authService.signedIn$;
 
   constructor(private authService: AuthService) {}
-  ngOnInit() {
-    this.getToken();
-  }
 
-  getToken(): void {
-    this.authService.getToken().subscribe();
+  signOut(): void {
+    this.authService.signOut();
   }
 }

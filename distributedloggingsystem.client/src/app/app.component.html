@@ -1,22 +1,11 @@
-﻿<h1 id="tableLabel">Distributed Logging System</h1>
+<ng-container *ngIf="{ signedIn: signedIn$ | async } as state">
+  <header>
+    <h1>Distributed Logging System</h1>
+    <button *ngIf="state.signedIn" type="button" class="secondary" (click)="signOut()">Sign out</button>
+  </header>
 
-<p>This component demonstrates fetching data from the server.</p>
-
-<table class="table" aria-labelledby="tableLabel">
-  <thead>
-    <tr>
-      <th>Log ID</th>
-      <th>Timestamp</th>
-      <th>Log Level</th>
-      <th>Message</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr *ngFor="let log of logs">
-      <td>{{ log }}</td>
-      <td>{{ log }}</td>
-      <td>{{ log }}</td>
-      <td>{{ log }}</td>
-    </tr>
-  </tbody>
-</table>
+  <main>
+    <app-distributed-logging-list *ngIf="state.signedIn; else login"></app-distributed-logging-list>
+    <ng-template #login><app-login></app-login></ng-template>
+  </main>
+</ng-container>

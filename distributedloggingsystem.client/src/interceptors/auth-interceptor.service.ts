@@ -1,11 +1,12 @@
-import { Injectable } from '@angular/core';
 import {
+  HttpErrorResponse,
   HttpEvent,
-  HttpInterceptor,
   HttpHandler,
+  HttpInterceptor,
   HttpRequest,
 } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Injectable } from '@angular/core';
+import { Observable, tap } from 'rxjs';
 import { AuthService } from 'src/app/services/auth.service';
 
 @Injectable()
@@ -13,16 +14,25 @@ export class AuthInterceptor implements HttpInterceptor {
   constructor(private authService: AuthService) {}
 
   intercept(
-    req: HttpRequest<any>,
+    req: HttpRequest<unknown>,
     next: HttpHandler
-  ): Observable<HttpEvent<any>> {
-    const authToken = this.authService.getAuthToken();
-    if (authToken) {
-      const cloned = req.clone({
-        headers: req.headers.set('Authorization', `Bearer ${authToken}`),
-      });
-      return next.handle(cloned);
+  ): Observable<HttpEvent<unknown>> {
+    const token = this.authService.getAuthToken();
+    if (!token) {
+      return next.handle(req);
     }
-    return next.handle(req);
+
+    return next
+      .handle(req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }))
+      .pipe(
+        tap({
+          error: (error: HttpErrorResponse) => {
+            // The token expired or is no longer valid, so ask the user to sign in again.
+            if (error.status === 401) {
+              this.authService.signOut();
+            }
+          },
+        })
+      );
   }
 }

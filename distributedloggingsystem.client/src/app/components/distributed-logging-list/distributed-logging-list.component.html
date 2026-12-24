@@ -1,3 +1,52 @@
-<p>
-  distributed-logging-list works!
-</p>
+<form [formGroup]="form" (ngSubmit)="search()">
+  <label>
+    Service
+    <input formControlName="service">
+  </label>
+
+  <label>
+    Level
+    <select formControlName="level">
+      <option value="">All</option>
+      <option *ngFor="let level of levels" [value]="level">{{ level }}</option>
+    </select>
+  </label>
+
+  <label>
+    From
+    <input type="datetime-local" formControlName="startTime">
+  </label>
+
+  <label>
+    To
+    <input type="datetime-local" formControlName="endTime">
+  </label>
+
+  <button type="submit">Search</button>
+  <button type="button" class="secondary" (click)="clear()">Clear</button>
+</form>
+
+<p *ngIf="error" class="error" role="alert">{{ error }}</p>
+<p *ngIf="loading" role="status">Loading logs…</p>
+<p *ngIf="!loading && !error && logs.length === 0">No logs found.</p>
+
+<div *ngIf="logs.length > 0" class="table">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Time</th>
+        <th scope="col">Level</th>
+        <th scope="col">Service</th>
+        <th scope="col">Message</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let log of logs">
+        <td class="time">{{ log.timestamp | date: 'd MMM y, HH:mm:ss' }}</td>
+        <td><span class="level" [attr.data-level]="log.level | uppercase">{{ log.level }}</span></td>
+        <td>{{ log.service }}</td>
+        <td class="message">{{ log.message }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

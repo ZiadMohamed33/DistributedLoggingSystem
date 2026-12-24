@@ -1,45 +1,35 @@
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { AppComponent } from './app.component';
 
 describe('AppComponent', () => {
-  let component: AppComponent;
-  let fixture: ComponentFixture<AppComponent>;
-  let httpMock: HttpTestingController;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
+  function render(): HTMLElement {
+    TestBed.configureTestingModule({
       declarations: [AppComponent],
-      imports: [HttpClientTestingModule]
-    }).compileComponents();
+      imports: [HttpClientTestingModule],
+      schemas: [NO_ERRORS_SCHEMA],
+    });
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    return fixture.nativeElement;
+  }
+
+  afterEach(() => sessionStorage.clear());
+
+  it('shows the login form when nobody is signed in', () => {
+    const page = render();
+
+    expect(page.querySelector('app-login')).not.toBeNull();
+    expect(page.querySelector('app-distributed-logging-list')).toBeNull();
   });
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(AppComponent);
-    component = fixture.componentInstance;
-    httpMock = TestBed.inject(HttpTestingController);
-  });
+  it('shows the logs when somebody is signed in', () => {
+    sessionStorage.setItem('authToken', 'token');
 
-  afterEach(() => {
-    httpMock.verify();
-  });
+    const page = render();
 
-  it('should create the app', () => {
-    expect(component).toBeTruthy();
-  });
-
-  it('should retrieve weather forecasts from the server', () => {
-    const mockForecasts = [
-      { date: '2021-10-01', temperatureC: 20, temperatureF: 68, summary: 'Mild' },
-      { date: '2021-10-02', temperatureC: 25, temperatureF: 77, summary: 'Warm' }
-    ];
-
-    component.ngOnInit();
-
-    const req = httpMock.expectOne('/weatherforecast');
-    expect(req.request.method).toEqual('GET');
-    req.flush(mockForecasts);
-
-    expect(component.forecasts).toEqual(mockForecasts);
+    expect(page.querySelector('app-login')).toBeNull();
+    expect(page.querySelector('app-distributed-logging-list')).not.toBeNull();
   });
 });
