@@ -1,6 +1,19 @@
-@DistributedLoggingSystem.Server_HostAddress = http://localhost:5073
+@host = http://localhost:5073
 
-GET {{DistributedLoggingSystem.Server_HostAddress}}/weatherforecast/
-Accept: application/json
+### Get a token
+# @name login
+POST {{host}}/auth/token
+Content-Type: application/json
 
-###
+{ "username": "demo", "password": "demo-local-only" }
+
+### Store a log entry
+POST {{host}}/v1/logs
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{ "service": "orders-api", "level": "ERROR", "message": "Payment timed out", "timestamp": "2026-01-15T10:30:00Z" }
+
+### Search logs
+GET {{host}}/v1/logs?service=orders-api&level=ERROR
+Authorization: Bearer {{login.response.body.$.token}}

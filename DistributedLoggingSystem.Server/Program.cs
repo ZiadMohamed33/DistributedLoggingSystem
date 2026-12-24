@@ -1,55 +1,60 @@
 using DistributedLoggingSystem.Server.Data;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
-using System.Text;
-using Microsoft.EntityFrameworkCore;
 using DistributedLoggingSystem.Server.Implementations;
 using DistributedLoggingSystem.Server.Interfaces;
-
+using DistributedLoggingSystem.Server.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
 builder.Services.AddControllers();
+builder.Services.AddOpenApi();
+
+// Login
+builder.Services.Configure<LoginOptions>(builder.Configuration.GetSection("Login"));
+
+var tokenService = new JwtTokenService(
+    JwtTokenService.CreateSigningKey(builder.Configuration["Jwt:Key"], builder.Environment.IsDevelopment()));
+
+builder.Services.AddSingleton(tokenService);
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
-    {
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = false,
-            ValidateAudience = false,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("your-secret-key"))
-        };
-    });
+    .AddJwtBearer(options => options.TokenValidationParameters = tokenService.ValidationParameters);
+builder.Services.AddAuthorization();
+
+// Log storage
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.AddOpenApi();
+var storageBackend = builder.Configuration["StorageBackend"];
 
-builder.Services.AddScoped<ILogStorageBackend>(sp =>
+switch (storageBackend)
 {
-    var storageBackend = builder.Configuration.GetValue<string>("StorageBackend");
-
-    return storageBackend switch
-    {
-        "Database" => (ILogStorageBackend)sp.GetRequiredService<DatabaseLogStorageBackend>(),
-        "File" => new FileLogStorageBackend(builder.Configuration),
-        _ => throw new InvalidOperationException("Invalid storage backend")
-    };
-});
+    case "Database":
+        builder.Services.AddScoped<ILogStorageBackend, DatabaseLogStorageBackend>();
+        break;
+    case "File":
+        // One instance for the whole app, because it controls access to the log files.
+        builder.Services.AddSingleton<ILogStorageBackend, FileLogStorageBackend>();
+        break;
+    default:
+        throw new InvalidOperationException(
+            $"StorageBackend must be 'Database' or 'File', but it is '{storageBackend}'.");
+}
 
 var app = builder.Build();
 
 app.UseDefaultFiles();
 app.MapStaticAssets();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
+    if (storageBackend == "Database")
+    {
+        using var scope = app.Services.CreateScope();
+        scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.Migrate();
+    }
 }
 
 app.UseHttpsRedirection();
